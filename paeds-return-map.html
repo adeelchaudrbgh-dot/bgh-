@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Follow the star back to Paeds</title>
+<meta name="claude:search" content="A child-friendly tap-through map from the Paediatric Urgent Treatment Centre waiting room back to the paediatric waiting room. A star moves along the route while families read each step.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap');
+:root{--bg:#eef6fb;--card:#fff;--ink:#15324a;--path:#c9d9e6;--go:#0b6e99;--star:#ffc933;--door:#8a5a32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1e2b;--card:#182c3d;--ink:#eaf4fb;--path:#35536b;--go:#4cc0ea;--door:#c68b58;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1e2b;--card:#182c3d;--ink:#eaf4fb;--path:#35536b;--go:#4cc0ea;--door:#c68b58;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Andika,"Comic Sans MS",sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 12px}
+svg{width:100%;background:var(--card);border-radius:20px}
+text{fill:var(--ink);font-size:13px}
+#say{min-height:5.8em;margin:14px 0}
+#say b{display:block;font-size:1.2rem}
+.row{display:flex;gap:10px}
+button{flex:1;font:700 1.05rem Andika,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--go);background:transparent;color:var(--ink)}
+#next{background:var(--go);color:var(--bg)}
+button:disabled{opacity:.35}
+#star{transition:transform .9s}
+@media(prefers-reduced-motion:reduce){#star{transition:none}}
+p.g{font-size:.9rem}
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#party i{position:absolute;width:9px;height:14px}
+</style></head><body><main>
+<h1>Follow the star back to the Paeds waiting room</h1>
+<svg viewBox="0 0 360 470" role="img" aria-label="Simple route map, not to scale">
+<polyline points="40,440 40,330 150,330 150,220 260,220 260,70 320,70" fill="none" stroke="var(--path)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline id="done" fill="none" stroke="var(--go)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<g stroke="var(--door)" stroke-width="8"><path d="M24 410H56M24 355H56"/></g>
+<text x="62" y="445">Paeds waiting room</text><text x="62" y="414">Brown doors</text>
+<text x="62" y="385">Nurses’ station</text><text x="62" y="359">Brown doors</text>
+<text x="66" y="308">X-ray</text><text x="166" y="280">Imaging</text><text x="166" y="296">reception</text>
+<text x="166" y="200">Atrium</text><text x="275" y="140">Emergency</text><text x="275" y="157">waiting room</text>
+<text x="200" y="35">Outside sliding doors</text><path d="M236 46H284" stroke="var(--go)" stroke-width="5" stroke-dasharray="8 4"/>
+<text x="278" y="100">Paeds UTC</text><text x="278" y="116">waiting room</text>
+<circle cx="40" cy="440" r="15" fill="var(--star)"/>
+<g id="star"><path d="M0-19L5-6H19L8 3L12 17L0 9L-12 17L-8 3L-19-6H-5Z" fill="var(--star)" stroke="#15324a" stroke-width="2"/></g>
+</svg>
+<div id="say" aria-live="polite"></div>
+<div class="row"><button id="back">Back</button><button id="next">Next step</button></div>
+<p class="g">Grown-ups: please stay with your child. If they seem more unwell, tell a member of staff straight away. The map is not to scale.</p>
+</main>
+<div id="party" aria-hidden="true"></div>
+<script>
+const S=[
+[320,70,0,"Ready to go back?","Start in the Paeds UTC waiting room."],
+[260,70,1,"Out and turn left","Go out of the door and turn left. The Emergency waiting room is on your left."],
+[260,220,2,"Turn right into the atrium","Leave the waiting room area and turn right into the atrium."],
+[150,220,3,"Turn left","Pass the diagnostic imaging reception."],
+[150,330,4,"Turn right","Walk past the X-ray department."],
+[40,330,5,"Turn left","Go left through the Paeds brown doors."],
+[40,385,5,"Nearly there","Pass the Paeds nurses’ station and go through the brown doors."],
+[40,440,6,"You made it! ⭐","This is the Paeds waiting room. Well done, explorer!"]];
+const P="320,70 260,70 260,220 150,220 150,330 40,330 40,440".split(" ");
+let i=0;
+const $=id=>document.getElementById(id);
+function show(){const[x,y,n,t,d]=S[i];
+$("star").style.transform=`translate(${x}px,${y}px)`;
+$("done").setAttribute("points",[...P.slice(0,n+1),x+","+y].join(" "));
+$("say").innerHTML=`<b>${t}</b>${d}`;
+$("back").disabled=!i;
+$("next").textContent=i==S.length-1?"Start again":"Next step";
+$("party").replaceChildren();
+if(i==S.length-1)party();}
+function bit(x,y,frames,time,delay){const e=document.createElement("i");
+e.style.cssText=`left:${x}%;top:${y}%;background:hsl(${Math.random()*360} 90% 55%)`;
+$("party").append(e);
+e.animate(frames,{duration:time,delay,fill:"both",easing:"ease-out"}).onfinish=()=>e.remove();}
+function party(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+for(let k=0;k<90;k++)bit(Math.random()*100,-4,[{transform:"none"},{transform:`translate(${Math.random()*80-40}px,105vh) rotate(${Math.random()*900}deg)`}],2500+Math.random()*1500,Math.random()*800);
+[[25,25],[72,18],[50,40]].forEach(([x,y],f)=>{for(let k=0;k<28;k++){const a=k/28*6.283;
+bit(x,y,[{transform:"scale(1)",opacity:0},{opacity:1,offset:.1},{transform:`translate(${Math.cos(a)*110}px,${Math.sin(a)*110}px) scale(.4)`,opacity:0}],1300,300+f*600);}});}
+$("next").onclick=()=>{i=(i+1)%S.length;show()};
+$("back").onclick=()=>{i--;show()};
+show();
+</script></body></html>
